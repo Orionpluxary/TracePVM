@@ -1,0 +1,36 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging artifacts
+dist/
+build/
+*.tar.gz
+*.egg-info/
+.eggs/
+
+# C compiled objects & shared libraries
+*.o
+*.obj
+*.so
+*.dylib
+*.dll
+*.a
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# IDE & Editor caches
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs and databases
+*.log
+*.sqlite
