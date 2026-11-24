@@ -3,6 +3,12 @@
  * Core C implementation of TracePVM for CPython's Python Virtual Machine.
  * It provides the opt-in opcode logger, call/return depth tracker, re-entrancy
  * recursion guards, active exception shielding, and runtime statistics.
+ *
+ * 👋 MODIFIED / ADDED LINES:
+ *   Lines 19-46 (Side-by-side original vs. modified CPython macro comparison)
+ *   Lines 47-105 (Trace state init, toggle functions, and env variable parsing)
+ *   Lines 106-215 (In-PVM opcode hook _Py_pvm_trace_opcode and exception shield)
+ *   Lines 216-296 (Call/return transitions, stats aggregator, and sys module hooks)
  * ============================================================================= */
 
 #include "Python.h"
@@ -23,7 +29,7 @@
  *   #define PRE_DISPATCH_GOTO() ((void)0)
  *   #endif
  *
- * [MODIFIED TRACEPVM PRE_DISPATCH_GOTO]:
+ * 👋 [MODIFIED TRACEPVM PRE_DISPATCH_GOTO]:
  *   #ifdef Py_DEBUG
  *   #define PRE_DISPATCH_GOTO() do { \
  *       _Py_pvm_trace_opcode(frame, next_instr, opcode); \
@@ -39,12 +45,12 @@
  *   #define DTRACE_FUNCTION_ENTRY() ((void)0)
  *   #define DTRACE_FUNCTION_RETURN() ((void)0)
  *
- * [MODIFIED TRACEPVM DTRACE HOOKS]:
+ * 👋 [MODIFIED TRACEPVM DTRACE HOOKS]:
  *   #define DTRACE_FUNCTION_ENTRY() _Py_pvm_trace_call(frame)
  *   #define DTRACE_FUNCTION_RETURN() _Py_pvm_trace_return(frame)
  * ----------------------------------------------------------------------------- */
 
-/* Global trace control and statistics variables */
+/* 👋 [MODIFIED CODE: Global trace control and statistics variables] */
 int _Py_pvm_trace_enabled = 0;
 long _Py_pvm_trace_max_lines = 0;
 long _Py_pvm_trace_events = 0;

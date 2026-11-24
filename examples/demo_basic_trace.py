@@ -4,6 +4,11 @@
 # operations and local variable assignments emit line-by-line opcode names
 # and line numbers to stderr without modifying application logic.
 #
+# 👋 MODIFIED / ADDED LINES:
+#   Lines 8-28  (Dual run steps: standard python vs. TracePVM comparison)
+#   Lines 38-42 (Target arithmetic function 'calculate')
+#   Lines 45-65 (Demonstration entry point toggling sys.set_pvm_trace)
+#
 # DUAL RUN STEPS:
 # -----------------------------------------------------------------------------
 # 🔴 1. RUNNING WITH REGULAR/UNMODIFIED PYTHON (STANDARD CPYTHON):

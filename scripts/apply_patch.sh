@@ -2,6 +2,10 @@
 # FILE PURPOSE:
 # Shell script wrapper to apply the TracePVM patch to a target CPython directory.
 # It invokes src/trace_pvm_patch.py with the provided directory path.
+#
+# 👋 MODIFIED / ADDED LINES:
+#   Lines 13-16 (Resolves target directory and executes Python patch engine)
+#
 # How to run: bash scripts/apply_patch.sh [path-to-cpython-src]
 # =============================================================================
 

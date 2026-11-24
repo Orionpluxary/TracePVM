@@ -4,6 +4,11 @@
 # It provides a comprehensive map of every source, script, test, and example file
 # across the project, followed by an interactive quick-start demonstration of the
 # PVM-level bytecode and call tracer.
+#
+# 👋 MODIFIED / ADDED LINES:
+#   Lines 12-41 (Directory & Architecture Map)
+#   Lines 45-99 (Quick-start demo exercising sys.set_pvm_trace & sys.get_pvm_trace_stats)
+#
 # How to run:
 #   Using TracePVM runtime:  /usr/local/bin/trace-python src/main.py
 #   Using standard python:    python3 src/main.py
@@ -57,7 +62,7 @@ def main():
     print(f"Python Executable : {sys.executable}")
     print(f"Python Version    : {sys.version}")
 
-    # Check if running under TracePVM runtime
+    # 👋 [MODIFIED / CUSTOM CODE START] - Check if running under TracePVM runtime
     has_trace_pvm = hasattr(sys, "set_pvm_trace")
     if not has_trace_pvm:
         print("\n[!] NOTICE: Running under standard CPython without PVM tracer hooks.")

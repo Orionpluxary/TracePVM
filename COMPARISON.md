@@ -4,7 +4,7 @@ This document provides a line-by-line and architectural breakdown of upstream CP
 
 ---
 
-## 1. Bytecode Opcode Dispatch Hook
+## 1. Bytecode Opcode Dispatch Hook (👋 MODIFIED)
 
 ### Upstream CPython (`Python/ceval_macros.h`)
 In standard CPython, opcode dispatch is handled by macros (`DISPATCH`, `DISPATCH_NON_TRACING`, and `DISPATCH_SAME_OPARG`). Each macro invokes `PRE_DISPATCH_GOTO()`. In non-debug builds (`NDEBUG`), `PRE_DISPATCH_GOTO()` is defined as a no-op `((void)0)`. In debug builds, it only supports static `lltrace` if the global dictionary key `__lltrace__` is set.
@@ -20,11 +20,11 @@ In standard CPython, opcode dispatch is handled by macros (`DISPATCH`, `DISPATCH
 #endif
 ```
 
-### TracePVM Upgraded Code (`Python/ceval_macros.h`)
+### 👋 TracePVM Upgraded Code (`Python/ceval_macros.h`)
 TracePVM hooks directly into `PRE_DISPATCH_GOTO()`. Because every instruction dispatch passes through this macro, attaching `_Py_pvm_trace_opcode` guarantees 100% coverage of all executed bytecode instructions without touching individual opcode handlers.
 
 ```c
-/* ==================== UPGRADED TRACEPVM ==================== */
+/* ==================== 👋 UPGRADED TRACEPVM ==================== */
 /* PRE_DISPATCH_GOTO() invokes TracePVM opcode logger */
 #ifdef Py_DEBUG
 #define PRE_DISPATCH_GOTO() do { \
@@ -44,7 +44,7 @@ TracePVM hooks directly into `PRE_DISPATCH_GOTO()`. Because every instruction di
 
 ---
 
-## 2. Call and Return Transition Probes
+## 2. Call and Return Transition Probes (👋 MODIFIED)
 
 ### Upstream CPython (`Python/ceval_macros.h`)
 When CPython is built without DTrace (the default on Linux and Windows), function entry and return probes are discarded as no-ops.
@@ -70,11 +70,11 @@ static void dtrace_function_return(_PyInterpreterFrame *);
 #endif
 ```
 
-### TracePVM Upgraded Code (`Python/ceval_macros.h`)
+### 👋 TracePVM Upgraded Code (`Python/ceval_macros.h`)
 TracePVM piggybacks on the existing DTrace probes embedded across `Python/bytecodes.c` (`start_frame`, `_PUSH_FRAME`, and `_RETURN_VALUE`).
 
 ```c
-/* ==================== UPGRADED TRACEPVM ==================== */
+/* ==================== 👋 UPGRADED TRACEPVM ==================== */
 #if defined(WITH_DTRACE) && !defined(Py_BUILD_CORE_MODULE)
 static void dtrace_function_entry(_PyInterpreterFrame *);
 static void dtrace_function_return(_PyInterpreterFrame *);
@@ -106,14 +106,14 @@ static void dtrace_function_return(_PyInterpreterFrame *);
 
 ---
 
-## 3. Re-entrancy Protection & Exception Shielding
+## 3. Re-entrancy Protection & Exception Shielding (👋 MODIFIED)
 
 ### Upstream CPython
 Upstream CPython does not perform logging during instruction dispatch. Any naive attempt to write to `sys.stderr` from within `ceval.c` results in Python bytecode execution (formatting strings, resolving buffer attributes), triggering infinite recursive loops.
 
-### TracePVM Upgraded Code (`Python/ceval.c`)
+### 👋 TracePVM Upgraded Code (`Python/ceval.c`)
 ```c
-/* ==================== UPGRADED TRACEPVM ==================== */
+/* ==================== 👋 UPGRADED TRACEPVM ==================== */
 void
 _Py_pvm_trace_opcode(_PyInterpreterFrame *frame, _Py_CODEUNIT *instr, int opcode)
 {
@@ -169,14 +169,14 @@ _Py_pvm_trace_opcode(_PyInterpreterFrame *frame, _Py_CODEUNIT *instr, int opcode
 
 ---
 
-## 4. Runtime API Exposed to `sys`
+## 4. Runtime API Exposed to `sys` (👋 MODIFIED)
 
 ### Upstream CPython (`Python/sysmodule.c`)
 No PVM tracer controls exist.
 
-### TracePVM Upgraded Code (`Python/sysmodule.c`)
+### 👋 TracePVM Upgraded Code (`Python/sysmodule.c`)
 ```c
-/* ==================== UPGRADED TRACEPVM ==================== */
+/* ==================== 👋 UPGRADED TRACEPVM ==================== */
 static PyMethodDef sys_methods[] = {
     {"get_pvm_trace", sys_get_pvm_trace, METH_NOARGS, get_pvm_trace_doc},
     {"get_pvm_trace_max", sys_get_pvm_trace_max, METH_NOARGS, get_pvm_trace_max_doc},

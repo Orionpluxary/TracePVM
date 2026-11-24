@@ -3,6 +3,11 @@
 # SDK packaging script for TracePVM. It archives the compiled runtime from
 # /opt/trace-pvm into a compressed tarball (dist/trace-pvm-sdk.tar.gz) suitable
 # for offline installation or redistribution across machines.
+#
+# 👋 MODIFIED / ADDED LINES:
+#   Lines 17-23 (Validates compiled /opt/trace-pvm tree and creates dist/ directory)
+#   Lines 24-34 (Packages runtime tree into compressed SDK archive dist/trace-pvm-sdk.tar.gz)
+#
 # How to run: bash scripts/package_sdk.sh
 # =============================================================================
 

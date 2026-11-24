@@ -3,6 +3,13 @@
 # End-to-end build automation script for TracePVM. It verifies the toolchain,
 # fetches or updates CPython source, applies the TracePVM patches, configures
 # for /opt/trace-pvm, compiles in parallel, and installs via sudo make altinstall.
+#
+# 👋 MODIFIED / ADDED LINES:
+#   Lines 21-35 (Verifies build toolchain dependencies: gcc, make, git, etc.)
+#   Lines 36-44 (Clones/updates CPython shallow tree at ~/pvm-tracer/cpython-src)
+#   Lines 45-52 (Applies TracePVM patch via src/trace_pvm_patch.py)
+#   Lines 53-63 (Runs ./configure --prefix=/opt/trace-pvm and parallel make compilation)
+#
 # How to run: bash scripts/build_trace_pvm.sh
 # =============================================================================
 

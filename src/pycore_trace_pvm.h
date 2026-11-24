@@ -4,6 +4,10 @@
  * for TracePVM (Python Virtual Machine Bytecode & Call Tracer). It manages
  * the global trace toggle, event capping limits, execution counters,
  * re-entrancy protection flags, and ceval dispatch hooks.
+ *
+ * 👋 MODIFIED / ADDED LINES:
+ *   Lines 19-31 (Architectural comparison between upstream CPython and TracePVM)
+ *   Lines 32-55 (Custom internal PVM tracer state variables and hook prototypes)
  * ============================================================================= */
 
 #ifndef Py_INTERNAL_TRACE_PVM_H
@@ -22,12 +26,12 @@ extern "C" {
  * Debugging relies on PEP 669 monitoring or sys.settrace which adds heavy
  * overhead and Python stack frame materialization.
  *
- * [MODIFIED TRACEPVM]:
+ * 👋 [MODIFIED TRACEPVM]:
  * Zero-cost atomic integer guards at PVM instruction fetch time with direct
  * C-level stderr emission, depth tracking, and opcode de-optimization names.
  * ----------------------------------------------------------------------------- */
 
-/* Global tracer state */
+/* 👋 [MODIFIED CODE: Global tracer state & function declarations] */
 extern int _Py_pvm_trace_enabled;
 extern long _Py_pvm_trace_max_lines;
 extern long _Py_pvm_trace_events;

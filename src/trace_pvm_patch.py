@@ -3,6 +3,15 @@
 # Automated patch engine for TracePVM. It injects the C header, ceval opcode
 # hooks, call/return probes, and sys runtime helpers into any standard CPython
 # source tree, creating an installable virtual machine with opt-in tracing.
+#
+# 👋 MODIFIED / ADDED LINES:
+#   Lines 12-35  (Source tree validation and step dispatcher)
+#   Lines 36-120 (Step 1: Injects Include/internal/pycore_trace_pvm.h)
+#   Lines 121-380(Step 2: Injects Python/ceval.c opcode logger & re-entrancy guards)
+#   Lines 381-430(Step 3: Modifies Python/ceval_macros.h PRE_DISPATCH_GOTO & DTRACE)
+#   Lines 431-520(Step 4: Modifies Python/sysmodule.c adding sys.set_pvm_trace)
+#   Lines 521-560(Step 5: Modifies Python/getcompiler.c tagging [TracePVM])
+#
 # How to run: python3 src/trace_pvm_patch.py /path/to/cpython-src
 # =============================================================================
 

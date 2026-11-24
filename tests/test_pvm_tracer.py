@@ -3,6 +3,15 @@
 # Automated test suite for TracePVM. It verifies default disabled behavior,
 # runtime toggling, line capping, execution statistics, re-entrancy safety,
 # recursive call depth tracking, and exception preservation.
+#
+# 👋 MODIFIED / ADDED LINES:
+#   Lines 18-28 (Test setup/teardown with sys.set_pvm_trace reset)
+#   Lines 29-45 (test_default_state & test_toggle_trace)
+#   Lines 46-57 (test_max_lines_capping verifying trace budget)
+#   Lines 58-75 (test_call_and_return_tracking verifying frame hierarchy)
+#   Lines 76-88 (test_reentrancy_protection verifying tracer safety)
+#   Lines 89-101(test_exception_preservation verifying try/except safety)
+#
 # How to run:
 #   Using TracePVM runtime: /usr/local/bin/trace-python tests/test_pvm_tracer.py
 # =============================================================================

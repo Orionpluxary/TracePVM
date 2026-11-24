@@ -4,6 +4,11 @@
 # deep recursive calls, capturing CALL and RETURN transitions, function names,
 # line numbers, and dynamic frame call depths.
 #
+# 👋 MODIFIED / ADDED LINES:
+#   Lines 8-28  (Dual run steps: standard python vs. TracePVM comparison)
+#   Lines 38-44 (Recursive factorial function demonstrating depth tracking)
+#   Lines 45-65 (Demonstration entry point inspecting depth transitions)
+#
 # DUAL RUN STEPS:
 # -----------------------------------------------------------------------------
 # 🔴 1. RUNNING WITH REGULAR/UNMODIFIED PYTHON (STANDARD CPYTHON):

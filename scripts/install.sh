@@ -3,6 +3,12 @@
 # System installation script for TracePVM. It extracts the packaged SDK tarball
 # into /opt/trace-pvm and sets up the global executable symlink at
 # /usr/local/bin/trace-python so any shell on the machine can use it immediately.
+#
+# 👋 MODIFIED / ADDED LINES:
+#   Lines 15-28 (SDK tarball locator checking dist/ and local directories)
+#   Lines 29-45 (Safe extraction to /opt/trace-pvm with permission handling)
+#   Lines 46-51 (Global symlink creation at /usr/local/bin/trace-python)
+#
 # How to run: bash scripts/install.sh
 # =============================================================================
 

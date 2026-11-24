@@ -4,6 +4,11 @@
 # It illustrates how high-frequency tight loops can be traced for the first N
 # events without flooding stderr or degrading runtime execution speed.
 #
+# 👋 MODIFIED / ADDED LINES:
+#   Lines 8-28  (Dual run steps: standard python vs. TracePVM comparison)
+#   Lines 38-44 (High-iteration loop function demonstrating event budgeting)
+#   Lines 45-65 (Demonstration entry point setting sys.set_pvm_trace_max(20))
+#
 # DUAL RUN STEPS:
 # -----------------------------------------------------------------------------
 # 🔴 1. RUNNING WITH REGULAR/UNMODIFIED PYTHON (STANDARD CPYTHON):
