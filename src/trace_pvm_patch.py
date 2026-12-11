@@ -105,7 +105,8 @@ _Py_pvm_tracer_init_if_needed(void)
     }
     const char *env_max = getenv("PVM_TRACE_MAX");
     if (env_max != NULL && *env_max != '\\0') {
-        _Py_pvm_trace_max_lines = atol(env_max);
+        long parsed_max = atol(env_max);
+        _Py_pvm_trace_max_lines = parsed_max > 0 ? parsed_max : 0;
     }
 }
 
@@ -310,11 +311,13 @@ _Py_pvm_trace_opcode(_PyInterpreterFrame *frame, _Py_CODEUNIT *instr, int opcode
         const char *name = _pvm_get_funcname(frame);
         int lineno = _pvm_get_lineno(frame, instr);
         const char *opname = "<unknown>";
-        if (opcode >= 0 && opcode < 256) {
+        size_t deopt_count = sizeof(_PyOpcode_Deopt) / sizeof(_PyOpcode_Deopt[0]);
+        size_t opname_count = sizeof(_PyOpcode_OpName) / sizeof(_PyOpcode_OpName[0]);
+        if (opcode >= 0 && (size_t)opcode < deopt_count) {
             int deopt = _PyOpcode_Deopt[opcode];
-            if (deopt >= 0 && deopt < 267 && _PyOpcode_OpName[deopt] != NULL) {
+            if (deopt >= 0 && (size_t)deopt < opname_count && _PyOpcode_OpName[deopt] != NULL) {
                 opname = _PyOpcode_OpName[deopt];
-            } else if (opcode < 267 && _PyOpcode_OpName[opcode] != NULL) {
+            } else if ((size_t)opcode < opname_count && _PyOpcode_OpName[opcode] != NULL) {
                 opname = _PyOpcode_OpName[opcode];
             }
         }
@@ -329,6 +332,8 @@ _Py_pvm_trace_opcode(_PyInterpreterFrame *frame, _Py_CODEUNIT *instr, int opcode
 """
     target_ceval = '#include "ceval_macros.h"'
     if '/* ==================== TracePVM Opt-In Tracer ==================== */' not in ceval_code:
+        if target_ceval not in ceval_code:
+            raise RuntimeError(f"Expected anchor {target_ceval!r} not found in {ceval_path}")
         ceval_code = ceval_code.replace(target_ceval, trace_impl + "\n" + target_ceval, 1)
         with open(ceval_path, 'w', encoding='utf-8') as f:
             f.write(ceval_code)
@@ -403,12 +408,16 @@ static void dtrace_function_return(_PyInterpreterFrame *);
 #define DTRACE_FUNCTION_RETURN() _Py_pvm_trace_return(frame)
 #endif"""
 
-    if old_pre_dispatch in ceval_macros_code:
-        ceval_macros_code = ceval_macros_code.replace(old_pre_dispatch, new_pre_dispatch)
+    if '_Py_pvm_trace_opcode' not in ceval_macros_code:
+        if old_pre_dispatch not in ceval_macros_code:
+            raise RuntimeError(f"Expected PRE_DISPATCH_GOTO anchor not found in {ceval_macros_path}")
+        ceval_macros_code = ceval_macros_code.replace(old_pre_dispatch, new_pre_dispatch, 1)
         print("[+] Patched PRE_DISPATCH_GOTO in Python/ceval_macros.h")
 
-    if old_dtrace in ceval_macros_code:
-        ceval_macros_code = ceval_macros_code.replace(old_dtrace, new_dtrace)
+    if '_Py_pvm_trace_call' not in ceval_macros_code:
+        if old_dtrace not in ceval_macros_code:
+            raise RuntimeError(f"Expected DTRACE_FUNCTION anchor not found in {ceval_macros_path}")
+        ceval_macros_code = ceval_macros_code.replace(old_dtrace, new_dtrace, 1)
         print("[+] Patched DTRACE in Python/ceval_macros.h")
 
     with open(ceval_macros_path, 'w', encoding='utf-8') as f:
@@ -523,6 +532,8 @@ sys_get_pvm_trace_stats(PyObject *module, PyObject *Py_UNUSED(args))
 """
     target_sys_methods = "static PyMethodDef sys_methods[] = {"
     if '/* ==================== TracePVM sys methods ==================== */' not in sysmodule_code:
+        if target_sys_methods not in sysmodule_code:
+            raise RuntimeError(f"Expected anchor {target_sys_methods!r} not found in {sysmodule_path}")
         sysmodule_code = sysmodule_code.replace(target_sys_methods, sys_methods_impl + "\n" + target_sys_methods, 1)
 
         sys_methods_entries = """    {"get_pvm_trace", sys_get_pvm_trace, METH_NOARGS, get_pvm_trace_doc},
@@ -534,6 +545,8 @@ sys_get_pvm_trace_stats(PyObject *module, PyObject *Py_UNUSED(args))
         sysmodule_code = sysmodule_code.replace(target_sys_methods, target_sys_methods + "\n" + sys_methods_entries, 1)
 
         target_init_core = "static PyStatus\n_PySys_InitCore(PyThreadState *tstate, PyObject *sysdict)\n{"
+        if target_init_core not in sysmodule_code:
+            raise RuntimeError(f"Expected anchor _PySys_InitCore not found in {sysmodule_path}")
         sysmodule_code = sysmodule_code.replace(target_init_core, target_init_core + "\n    _Py_pvm_tracer_init_if_needed();", 1)
 
         with open(sysmodule_path, 'w', encoding='utf-8') as f:

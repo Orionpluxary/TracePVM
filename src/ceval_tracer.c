@@ -74,7 +74,8 @@ _Py_pvm_tracer_init_if_needed(void)
     }
     const char *env_max = getenv("PVM_TRACE_MAX");
     if (env_max != NULL && *env_max != '\0') {
-        _Py_pvm_trace_max_lines = atol(env_max);
+        long parsed_max = atol(env_max);
+        _Py_pvm_trace_max_lines = parsed_max > 0 ? parsed_max : 0;
     }
 }
 
@@ -285,11 +286,13 @@ _Py_pvm_trace_opcode(_PyInterpreterFrame *frame, _Py_CODEUNIT *instr, int opcode
         const char *name = _pvm_get_funcname(frame);
         int lineno = _pvm_get_lineno(frame, instr);
         const char *opname = "<unknown>";
-        if (opcode >= 0 && opcode < 256) {
+        size_t deopt_count = sizeof(_PyOpcode_Deopt) / sizeof(_PyOpcode_Deopt[0]);
+        size_t opname_count = sizeof(_PyOpcode_OpName) / sizeof(_PyOpcode_OpName[0]);
+        if (opcode >= 0 && (size_t)opcode < deopt_count) {
             int deopt = _PyOpcode_Deopt[opcode];
-            if (deopt >= 0 && deopt < 267 && _PyOpcode_OpName[deopt] != NULL) {
+            if (deopt >= 0 && (size_t)deopt < opname_count && _PyOpcode_OpName[deopt] != NULL) {
                 opname = _PyOpcode_OpName[deopt];
-            } else if (opcode < 267 && _PyOpcode_OpName[opcode] != NULL) {
+            } else if ((size_t)opcode < opname_count && _PyOpcode_OpName[opcode] != NULL) {
                 opname = _PyOpcode_OpName[opcode];
             }
         }
