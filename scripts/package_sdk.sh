@@ -32,7 +32,7 @@ echo "=========================================================="
 
 cd /opt
 sudo tar -czf "${OUTPUT_TARBALL}" trace-pvm
-sudo chmod 666 "${OUTPUT_TARBALL}"
+sudo chmod 644 "${OUTPUT_TARBALL}"
 
 echo "[✔] Packaged SDK tarball: ${OUTPUT_TARBALL}"
 ls -lh "${OUTPUT_TARBALL}"

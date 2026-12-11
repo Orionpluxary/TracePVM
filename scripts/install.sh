@@ -45,7 +45,11 @@ sudo mkdir -p /opt
 sudo tar -xzf "${TARBALL}" -C /opt
 
 echo "[2/3] Configuring global executable symlink..."
-sudo ln -sf /opt/trace-pvm/bin/python3.16 /usr/local/bin/trace-python
+PYTHON_BIN="$(find /opt/trace-pvm/bin -maxdepth 1 -name 'python3.*' -executable ! -name '*-config' | sort -V | tail -n 1)"
+if [ -z "${PYTHON_BIN}" ]; then
+    PYTHON_BIN="/opt/trace-pvm/bin/python3"
+fi
+sudo ln -sf "${PYTHON_BIN}" /usr/local/bin/trace-python
 sudo chmod +x /usr/local/bin/trace-python
 
 echo "[3/3] Verifying TracePVM binary..."

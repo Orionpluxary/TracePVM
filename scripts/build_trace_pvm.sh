@@ -61,8 +61,12 @@ echo "[5/5] Compiling with ${CORES} workers and installing to /opt/trace-pvm..."
 make -j"${CORES}"
 sudo make altinstall ENSUREPIP=upgrade
 
-# Update global symlink
-sudo ln -sf /opt/trace-pvm/bin/python3.16 /usr/local/bin/trace-python
+# Update global symlink dynamically for whichever 3.x minor version was built
+PYTHON_BIN="$(find /opt/trace-pvm/bin -maxdepth 1 -name 'python3.*' -executable ! -name '*-config' | sort -V | tail -n 1)"
+if [ -z "${PYTHON_BIN}" ]; then
+    PYTHON_BIN="/opt/trace-pvm/bin/python3"
+fi
+sudo ln -sf "${PYTHON_BIN}" /usr/local/bin/trace-python
 
 echo "=========================================================="
 echo "[✔] Build and installation completed successfully!"
