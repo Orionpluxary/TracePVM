@@ -1,7 +1,6 @@
 # TracePVM: In-PVM Bytecode & Call Tracer
 
 [![Python](https://img.shields.io/badge/Python-3.16.0a2%2Bdev-blue.svg)](https://github.com/python/cpython)
-[![Flavor](https://img.shields.io/badge/Flavor-%233%20TracePVM-orange.svg)]()
 [![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20WSL2-brightgreen.svg)]()
 [![License](https://img.shields.io/badge/License-PSF-yellow.svg)](LICENSE)
 
@@ -153,7 +152,14 @@ When running under `trace-python`, the `sys` module exposes five functions:
 
 ## 🧪 Automated Test Suite
 
-To run the full suite of unit and integration tests:
+### Standard Python (Patcher & Graceful Fallback Tests)
+Works on any Python 3.11+ host without compiling CPython:
+```bash
+python -m unittest tests/test_patcher_and_cli.py -v
+```
+
+### TracePVM Runtime Integration Tests
+To run the full runtime tracer test suite under the built interpreter:
 ```bash
 /usr/local/bin/trace-python tests/test_pvm_tracer.py
 ```
@@ -174,15 +180,22 @@ OK
 
 ---
 
-## 📊 Performance & Benchmark Overhead
+## 📊 Architectural Overhead & Limitations
 
-| Execution Mode | Runtime Overhead | Memory Impact | Safe in Production? |
+> **Note:** No microbenchmark harness is bundled in this repository; the summary below reflects architectural costs rather than an automated benchmark suite in `tests/`.
+
+| Execution Mode | Expected Overhead Profile | Memory Impact | Notes |
 | :--- | :--- | :--- | :--- |
-| **TracePVM Inactive** (`_Py_pvm_trace_enabled == 0`) | **0.0%** (Single CPU branch prediction) | 0 MB | ✅ Yes |
-| **TracePVM Active** (`PVM_TRACE=1`) | ~12% (I/O bounded by `stderr`) | < 1 KB (Internal registers) | ✅ Yes (Opt-in) |
-| **Standard `sys.settrace()`** | **+1200% to +4500%** (Slows by 15x–45x) | Materializes Python Frame objects | ❌ No |
+| **TracePVM Inactive** (`_Py_pvm_trace_enabled == 0`) | Branch check per dispatch (no Python frame/callback allocation) | Minimal static globals | C `lltrace`-like hook point |
+| **TracePVM Active** (`PVM_TRACE=1`) | Dominated by synchronous `fprintf(stderr, ...)` + `fflush(stderr)` I/O | Static counters only | Use `PVM_TRACE_MAX` to prevent stderr flood |
+| **Standard `sys.settrace()`** | Higher overhead due to Python trace callbacks per line/call | Allocates/maintains Python trace state | Standard CPython alternative |
+
+### Known Limitations
+- **Global C state (not thread-isolated):** `_Py_pvm_trace_enabled` and stats counters are global C variables rather than per-thread (`PyThreadState`), so concurrent threads share trace state without locking.
+- **CPython internal API coupling:** Patches target CPython 3.13–3.16 internals (`_PyFrame_GetCode`, `_PyOpcode_Deopt`, `DTRACE_FUNCTION_ENTRY`).
+- **Requires built runtime:** Standard Python does not have `sys.set_pvm_trace`; `tests/test_pvm_tracer.py` skips on unpatched Python while `tests/test_patcher_and_cli.py` validates the patcher and fallback CLI path.
 
 ---
 
 ## 📄 License
-This project is built upon CPython and is licensed under the Python Software Foundation (PSF) License. See [LICENSE](https://docs.python.org/3/license.html) for details.
+This repository uses dual licensing (see [`LICENSE`](LICENSE)): CPython C/header modifications inherit the [Python Software Foundation License (PSFL-2.0)](https://docs.python.org/3/license.html), and original scripts, tests, and examples use the MIT License.
