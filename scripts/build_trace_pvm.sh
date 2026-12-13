@@ -16,8 +16,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd -P)"
 BUILD_DIR="${HOME}/pvm-tracer"
 SRC_DIR="${BUILD_DIR}/cpython-src"
 
@@ -41,7 +41,7 @@ cd "${BUILD_DIR}"
 
 if [ ! -d "${SRC_DIR}" ]; then
     echo "Cloning shallow CPython checkout..."
-    git clone --depth 1 https://github.com/python/cpython.git cpython-src
+    git clone --depth 1 --branch v3.16.0a2 https://github.com/python/cpython.git cpython-src
 fi
 
 # 3. Apply TracePVM patches
