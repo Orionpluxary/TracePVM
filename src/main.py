@@ -1,6 +1,6 @@
 # =============================================================================
 # FILE PURPOSE:
-# Central entry point and architectural codebase map for Flavor #3: "TracePVM".
+# Central entry point and architectural codebase map for "TracePVM".
 # It provides a comprehensive map of every source, script, test, and example file
 # across the project, followed by an interactive quick-start demonstration of the
 # PVM-level bytecode and call tracer.

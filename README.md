@@ -15,7 +15,7 @@ Traditional Python debugging presents severe trade-offs:
 2. **`sys.settrace()` / `pdb`**: Traces only line events and function calls by generating heavy Python stack frame objects, degrading execution performance by **10x–50x**.
 3. **Black-box Virtual Machine**: Opcode specialization (e.g., `LOAD_FAST` becoming `LOAD_FAST_BORROW`), generator resumptions, and bytecode dispatch are completely invisible from userland without compiling with debug-mode symbols and setting `__lltrace__`.
 
-**TracePVM solves this** by embedding a lightweight, zero-overhead tracing hook directly into the PVM instruction dispatch cycle (`Python/ceval.c`).
+**TracePVM solves this** by embedding an opt-in, C-level tracing hook directly into the PVM instruction dispatch cycle (`Python/ceval.c`).
 
 ---
 
@@ -25,7 +25,7 @@ Traditional Python debugging presents severe trade-offs:
 flowchart TD
     A["Python Script Execution"] --> B["PVM Instruction Fetch (NEXTOPARG)"]
     B --> C{"Is _Py_pvm_trace_enabled == 1?"}
-    C -- "No (Default 0% Overhead)" --> D["Direct Opcode Dispatch (DISPATCH_GOTO)"]
+    C -- "No (Flag disabled)" --> D["Direct Opcode Dispatch (DISPATCH_GOTO)"]
     C -- "Yes (Opt-In Active)" --> E{"Is _Py_pvm_tracing_active == 1?"}
     E -- "Yes (Re-entrancy Guard)" --> D
     E -- "No" --> F["Set Guard: _Py_pvm_tracing_active = 1"]
